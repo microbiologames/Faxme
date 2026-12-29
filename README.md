@@ -1,11 +1,11 @@
 # Faxme
 
-Du courrier papier entre enfants, sans écran.
+Du courrier papier pour un enfant, sans écran.
 
-Deux boîtes dans deux maisons. Un enfant glisse une lettre écrite à la main dans la
-fente, tourne la roue sur la photo de son copain et appuie sur un bouton : la lettre
-est numérisée et envoyée. Chez le copain, une cloche sonne et un voyant s'allume ; il
-appuie, la lettre sort imprimée sur papier.
+Une boîte à la maison. L'enfant glisse une lettre écrite à la main dans la fente, tourne la
+roue sur la photo de son correspondant et appuie sur un bouton : la lettre est numérisée et
+part par e-mail. Quand on lui répond, une cloche sonne et un voyant s'allume ; il appuie, la
+lettre sort imprimée sur papier.
 
 Pas d'écran, pas de compte, pas de clavier, pas d'autre usage possible. Les
 destinataires sont un carnet fermé configuré par les parents. Rien n'est conservé :
@@ -14,10 +14,10 @@ une fois imprimée, la lettre n'existe plus que sur le ticket.
 ## État
 
 **Phases 0 et 1 écrites.** Le traitement d'image (écriture et dessins), les fiches,
-le pilote d'imprimante thermique, et la **passerelle e-mail** qui permet aux adultes
-sans boîte — grands-parents, parent en déplacement — d'écrire depuis leur téléphone et
-de recevoir les lettres de l'enfant. Une seule boîte est donc déjà utile. Le lien
-direct entre deux boîtes arrive en phase 2.
+le pilote d'imprimante thermique, et la **passerelle e-mail** qui permet aux
+correspondants (grands-parents, parent en déplacement, copain via ses parents) d'écrire
+depuis un téléphone et de recevoir les lettres de l'enfant. Il reste à monter le matériel :
+la liste d'achats est dans [CONCEPT.md §9](CONCEPT.md).
 
 ```bash
 pip install -e .

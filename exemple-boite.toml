@@ -15,7 +15,9 @@ gray_channel = "auto"
 [ticket]
 sender = "Nino"
 
-# [pipeline]
+[pipeline]
+# Réglage du Pi Zero 2 W (512 Mo) : moins de mémoire, même ticket.
+working_factor = 1.5
 # fit = "trim"        # "trim" | "card" | "ink"
 # border_mm = 3.0
 # min_stroke_dots = 3
@@ -63,19 +65,3 @@ name = "Papa"
 kind = "email"
 address = "papa@example.com"
 wheel = 3
-
-# [[contacts]]
-# name = "Léo"          # une autre boîte : arrive en phase 2
-# kind = "box"
-# address = "leo-boite.tailnet"
-# wheel = 1
-
-# --- profil Raspberry Pi Zero 2 W --------------------------------------------
-# À décommenter sur un Zero 2 W (512 Mo). Mesuré : divise la mémoire de pointe
-# par deux sans rien changer au ticket. Inutile sur un Pi 4.
-#
-# [capture]
-# resolution = [2028, 1520]   # 3 Mpx, largement assez pour une fiche A6
-#
-# [pipeline]
-# working_factor = 1.5

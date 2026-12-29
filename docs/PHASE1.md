@@ -132,7 +132,7 @@ faxme -c boite.toml boite \
 Il relève la boîte toutes les minutes en tâche de fond et surveille deux boutons :
 **envoyer** (numérise la fiche et l'envoie) et **imprimer** (sort la lettre reçue la
 plus ancienne). Le tableau de bord complet — huit voyants, roue de sélection, quatre
-sons — est la phase 4 ; ici deux voyants facultatifs suffisent à ne pas être aveugle.
+sons — est la phase 2 ; ici deux voyants facultatifs suffisent à ne pas être aveugle.
 
 En service permanent, avec systemd :
 
@@ -167,9 +167,8 @@ WantedBy=multi-user.target
 
 **La rétention zéro s'arrête à la boîte aux lettres de l'adulte.** Côté Faxme, tout est
 effacé. Côté Mamie, sa copie reste dans sa messagerie pour toujours, et le message a
-transité par son fournisseur. C'est inhérent à l'e-mail, et c'est pour cette raison que
-le lien entre deux boîtes d'enfants n'utilisera pas l'e-mail mais Tailscale
-(cf. `CONCEPT.md` §7.6 et §7.7).
+transité par son fournisseur. C'est inhérent à l'e-mail
+(cf. `CONCEPT.md` §7.6).
 
 **Le voyant « il a lu ta lettre » ne dit pas la vérité pour un contact e-mail** : il
 n'existe aucun accusé de lecture fiable. Il s'allume à l'acceptation du message par le

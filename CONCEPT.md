@@ -2,14 +2,21 @@
 
 ## 0. Le cadre du prototype (décidé)
 
-- **Deux boîtes** : à la maison, et chez le meilleur copain, dont les parents sont partants.
-  Le matériel prévoit **5 destinataires** dès le départ, pour n'avoir à rien rouvrir ensuite.
-- **Un enfant de 7 ans** de chaque côté. Un seul destinataire par boîte.
+- **Une seule boîte**, celle de Raph, construite autour du **Pi Zero 2 W**. Le Pi 4 reste
+  dans la borne où il est installé. Aucune boîte ne sera donnée à d'autres familles.
+- **Tous les correspondants passent par e-mail** (§7), 5 au maximum sur la roue. Le
+  meilleur copain écrit et reçoit par l'adresse de ses parents.
+- **Raph a 7 ans.**
 - **Aucune conservation des lettres.** Ni album, ni archive parentale. Les images sont
   détruites une fois imprimées ; ce qui reste, ce sont les tickets papier. La
   surveillance parentale se fait sur le papier, comme pour n'importe quel courrier.
 
-Ces trois choix ferment beaucoup de portes, et c'est tant mieux : ils rendent le
+> Ce document a d'abord été écrit pour deux boîtes reliées entre elles. Ce qui ne
+> concernait que la seconde est **abandonné** et gardé pour mémoire : le lien direct par
+> Tailscale (§4.3), les échanges `/v1/*` (§6.1), la comparaison des cartes (§10.5) et la
+> boîte chez le copain (§11).
+
+Ces choix ferment beaucoup de portes, et c'est tant mieux : ils rendent le
 prototype plus simple, pas moins.
 
 ## 1. L'idée en une phrase
@@ -183,6 +190,8 @@ par `scanimage` et ne numérise que la surface d'une fiche. Avec cette source, m
 `crop = [0, 0, 1, 1]` et `working_factor = 1.2` dans le TOML.
 
 ### 4.3 Transport : Tailscale, pas de serveur
+
+> **Abandonné** : une seule boîte, donc l'e-mail est le seul transport (§0, §7).
 
 | Option | Infra à maintenir | Hors-ligne | Ajout d'un 3ᵉ appareil | Dépendance |
 |---|---|---|---|---|
@@ -634,38 +643,46 @@ journal technique. **Pas de galerie, pas d'images, pas d'archive** — la page n
 littéralement pas afficher une lettre. La surveillance parentale, c'est lire les
 tickets sur la table.
 
-## 9. Nomenclature et budget (par boîte, indicatif)
+## 9. Nomenclature et budget
 
-| Poste | Choix | € |
-|---|---|---|
-| Calculateur | **Pi Zero 2 W** (boîte n° 2) ou le Pi 4 déjà là (boîte n° 1) | 0–25 |
-| Refroidissement | Dissipateur passif collé. **Jamais de ventilateur.** | 0–8 |
-| Caméra | Camera Module 3 (autofocus) | 35 |
-| **Nappe caméra** | **Nappe étroite spécifique Zero** — celle fournie avec la caméra ne rentre pas | 6 |
-| **Adaptateur USB** | micro-USB OTG → USB-A, pour l'imprimante (Zero 2 W seulement) | 5 |
-| Imprimante | Thermique 80 mm ESC/POS USB, **avec capteur de papier** | 55–90 |
-| Boutons | 2 arcade 30 mm à LED (ENVOYER / IMPRIMER) | 10 |
-| Sélecteur | Commutateur rotatif 5 positions + bouton flèche | 5 |
-| Voyants | 8 LED (courrier, lu, 5 crédits, papier) + rouge alerte | 6 |
-| Son | Solénoïde + cloche, ampli, potentiomètre de volume | 15–25 |
-| Éclairage | Bandeau LED blanc + diffuseur | 8 |
-| Alimentation | **PSU dédiée pour l'imprimante** + PSU du Pi | 20 |
-| Carte SD | 16–32 Go, classe A1 ou A2 | 8 |
-| Boîtier | Bois/contreplaqué, découpe simple | 15–30 |
-| Divers | Papier sans phénol, feutres, fiches, porte-photos, câbles | 25 |
-| | **Total** | **~210–290 € / boîte** |
+Prix TTC et stocks relevés le 29 décembre 2026, hors frais de port.
 
-**Le piège classique, à traiter dès le jour 1 :** une imprimante thermique tire des
-pointes de plusieurs ampères pendant l'impression. Alimentée depuis le Pi ou depuis la
-même petite alimentation, elle le fait redémarrer au milieu d'une lettre — panne
-intermittente très pénible à diagnostiquer. **Alimentation séparée pour l'imprimante,
-masses reliées, dès le premier montage sur table.**
+**Déjà là :** Pi Zero 2 W, carte SD, câble mini-HDMI, chargeur micro-USB.
+
+**À commander pour une boîte qui marche (phases 0 et 1) :**
+
+| Pièce | Référence | Où | € |
+|---|---|---|---|
+| Caméra autofocus | [Camera Module 3, SC0872](https://www.gotronic.fr/art-camera-12-mpx-sc0872-36588.htm) | Gotronic | 35,90 |
+| Nappe 15 → 22 broches, 30 cm | [RB0-CAM-30](https://www.gotronic.fr/art-nappe-camera-pour-pi-zero-rb0-cam-30-33988.htm) | Gotronic | 2,95 |
+| Adaptateur micro-USB → USB-A | [Data OTG, 34358](https://www.gotronic.fr/art-adaptateur-miniature-data-otg-24707.htm) | Gotronic | 3,70 |
+| Connecteur GPIO 2×20 à souder | [MH220](https://www.gotronic.fr/art-connecteur-mh220-4467.htm) | Gotronic | 0,40 |
+| Bouton ENVOYER, vert | [BD306V](https://www.gotronic.fr/art-bp-arcade-vert-bd306v-26578.htm) | Gotronic | 2,90 |
+| Bouton IMPRIMER, bleu à LED | [BD27LED](https://www.gotronic.fr/art-bp-arcade-bleu-a-led-bd27led-28423.htm) | Gotronic | 2,90 |
+| 10 fils femelle-femelle | [BBJ15](https://www.gotronic.fr/art-pack-de-10-cables-de-connexion-f-f-bbj15-24396.htm) | Gotronic | 1,50 |
+| Imprimante 80 mm, bloc secteur et câble USB inclus | [Epson TM-T20III USB, C31CH51011](https://procaisse.com/imprimantes-tickets-thermiques/1679-epson-tm-t20iii-usb-8715946669649.html) | ProCaisse | 140,00 |
+| 25 rouleaux 80×80×12 | [NSS8080FSCBL-A](https://procaisse.com/papier-thermique/3304-papier-ticket-thermique-80x80x12-carton-25-rouleaux-5056726020933.html) | ProCaisse | 50,00 |
+| | | **Total** | **240,25** |
+
+En option, si le chargeur actuel fournit moins de 2,5 A sous 5 V :
+[alimentation SC0624](https://www.gotronic.fr/art-alimentation-micro-usb-23971.htm), 10,50 €.
+
+**Plus tard (phases 2 et 3) :** commutateur rotatif 5 positions, voyants, cloche,
+potentiomètre, éclairage LED, coffret bois.
+
+À savoir avant de brancher :
+
+- **L'Epson sort d'usine en classe USB « Vendor »**, invisible sous `/dev/usb/lp0`. Il
+  faut la passer en « Printer class » avec son bouton Feed : autotest, *Software Setting
+  Mode*, puis *Interface Settings* (manuel TM-T20III, p. 41, 46 et 53).
+- **La tension de la LED du BD27LED n'est pas indiquée.** Ne pas la relier au GPIO avant
+  de l'avoir testée ; le contact du bouton, lui, se câble normalement.
+- **Perçage de 27,5 mm** pour les deux boutons.
+- **L'imprimante garde son propre bloc secteur.** Seul le câble USB la relie au Pi.
 
 ### 9.1 Le Pi Zero 2 W convient, et voici les mesures
 
-Le Zero 2 W (quatre cœurs Cortex-A53, 512 Mo) est le bon choix pour la deuxième boîte.
-Il est en ARMv8 comme le Pi 4, donc **la même image système 64 bits** : l'argument
-d'homogénéité du §10.5 tient. À ne pas confondre avec le **Zero W de 2017**, mono-cœur
+Le Zero 2 W (quatre cœurs Cortex-A53, 512 Mo) suffit pour la boîte. À ne pas confondre avec le **Zero W de 2017**, mono-cœur
 ARMv6, qui lui ne convient pas — pas de 64 bits, et de l'ordre de dix fois plus lent.
 
 Mesures du pipeline sur une machine de référence, à résultat de ticket identique :
@@ -690,12 +707,12 @@ Deux enseignements :
 Réglages à mettre dans le TOML d'un Zero 2 W :
 
 ```toml
-[capture]
-resolution = [2028, 1520]   # 3 Mpx : largement assez pour une A6
-
 [pipeline]
 working_factor = 1.5
 ```
+
+La capture par défaut, 2304 × 1296, fait déjà 3 Mpx et correspond à un mode natif de la
+Camera Module 3 : il n'y a rien à changer de ce côté.
 
 Compter quelques secondes de traitement par lettre sur le Zero 2 W plutôt que la
 fraction de seconde d'une machine de bureau — sans commune mesure avec le temps
@@ -759,6 +776,8 @@ comme une lampe de couloir : elle est là, elle est prête, elle ne demande rien
 
 ### 10.5 Quelle machine, puisque les Zero 2 W sont introuvables
 
+> **Dépassé** : la boîte utilise un Zero 2 W (§9.1), le Pi 4 reste dans la borne.
+
 **Le Pi 4 1 Go que tu as déjà est le bon choix, et sans ventilateur.**
 
 - **1 Go suffit largement.** Le pipeline traite une image de 12 Mpx en niveaux de gris,
@@ -809,6 +828,8 @@ panne pour économiser un euro.
 
 ## 11. La boîte chez le copain : la vraie difficulté
 
+> **Abandonné** : aucune boîte ne sera installée ailleurs (§0).
+
 Ce n'est pas un détail d'installation, c'est la contrainte qui décide si le projet
 survit à l'hiver. Une boîte chez quelqu'un d'autre, c'est : leur Wi-Fi, leur prise,
 leur patience, et zéro accès physique pour toi.
@@ -839,14 +860,6 @@ pour le prototype, mais c'est la sortie de secours.
 Chaque phase est utilisable et testable en vrai. On ne passe à la suivante qu'une fois
 la précédente stable pendant quelques jours.
 
-**La passerelle e-mail (§7) est passée devant la deuxième boîte**, et c'est un
-changement d'ordre important : elle rend **une seule boîte utile toute seule**. On peut
-donc mettre l'objet en service à la maison sans rien demander à personne, découvrir si
-le rituel prend, et n'installer du matériel chez le copain qu'une fois qu'on sait que
-ça vaut le coup. Elle exerce au passage tout le modèle de message — file d'attente,
-bouton d'impression, mode nuit, quota — sans qu'il y ait deux appareils à déboguer en
-même temps.
-
 - **Phase 0 — La boucle locale.** ✅ *Logiciel écrit* (`src/faxme`, mode d'emploi dans
   `docs/PHASE0.md`) : pipeline trait et dessin, fiches réglées et papier blanc, aperçu
   à taille réelle, pilote ESC/POS, boucle bouton du Pi. Aucun réseau. Ce qui reste est
@@ -857,15 +870,9 @@ même temps.
   SPF/DKIM, photos et PDF de scanner de téléphone, texte tapé rendu en manuscrite,
   envoi SMTP, magasin SQLite avec quota, mode nuit et purge après impression, service
   Pi à deux boutons. Ce qui reste : créer le compte Gmail et le brancher.
-- **Phase 2 — Deux boîtes sur le même réseau.** Envoi/réception HTTP en LAN, file
-  persistante, idempotence, purge après impression. On les met dans deux pièces de la
-  maison : c'est déjà un jouet formidable, et le meilleur banc de test.
-- **Phase 3 — Deux maisons.** Tailscale, réessais, accusé de réception à l'impression,
-  repli Wi-Fi en point d'accès.
-- **Phase 4 — Les garde-fous et le tableau de bord.** Les 8 voyants, la roue, les 4
-  sons, quotas et jauge de crédits, mode nuit, page de configuration parents, journal
-  technique.
-- **Phase 5 — L'objet.** Boîtier, fiches et feutre, démarrage automatique, watchdog,
+- **Phase 2 — Le tableau de bord.** Les voyants, la roue, les 4 sons, la jauge de
+  crédits, la page de configuration parents, le journal technique.
+- **Phase 3 — L'objet.** Boîtier, fiches et feutre, démarrage automatique, watchdog,
   résistance au débranchement sauvage, mise à jour à distance.
 
 ## 13. Modes de panne à traiter explicitement

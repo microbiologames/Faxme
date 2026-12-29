@@ -361,7 +361,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--bouton-impression", type=int, default=27)
     p.add_argument("--voyant-courrier", type=int, default=0)
     p.add_argument("--voyant-erreur", type=int, default=0)
-    p.add_argument("--a", help="destinataire par défaut (la roue arrive en phase 4)")
+    p.add_argument("--a", help="destinataire par défaut (la roue arrive en phase 2)")
     p.add_argument("--expediteur")
     p.add_argument("--cadrage", choices=("trim", "card", "ink"))
     p.set_defaults(func=cmd_boite)

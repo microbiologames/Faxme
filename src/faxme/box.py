@@ -6,7 +6,7 @@ Ce qui tourne en permanence sur le Pi. Deux fils d'exécution seulement :
 - une **boucle de boutons**, qui ne fait qu'appeler les opérations de
   ``service.py``.
 
-Le tableau de bord complet (huit voyants, roue, quatre sons) est la phase 4 :
+Le tableau de bord complet (huit voyants, roue, quatre sons) est la phase 2 :
 ici on se contente de deux voyants facultatifs, parce qu'un objet muet est
 invivable même pendant les essais.
 """
@@ -115,7 +115,7 @@ def _default_contact(book: AddressBook, name: str | None) -> Contact:
     if len(candidates) != 1:
         raise SystemExit(
             "préciser le destinataire : le carnet en compte "
-            f"{len(candidates)} (la roue arrive en phase 4)"
+            f"{len(candidates)} (la roue arrive en phase 2)"
         )
     return candidates[0]
 
