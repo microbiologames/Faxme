@@ -1,0 +1,22 @@
+partdown 3
+part "Bandeau de la fente" {
+  use j = part("joue.part")
+  use p = part("plancher.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#e3c79c"
+  made by laser
+  param slot_h = 8 mm in 6..9 mm "Hauteur de la fente"
+  // why: fente basse partout, sauf l'arrondi du milieu pour le pouce, afin qu'une main d'enfant n'atteigne pas le câblage
+  let low = j.floor_z - j.t
+  let high = j.knee_z - 1.5 mm
+  sketch plan on xz {
+    strip = rect(j.width, high - low, center: [0, (high + low) / 2])
+    tabs = rect(j.width + 2 * j.t, 14 mm, center: [0, j.floor_z + 25 mm])
+    mouth = rect(p.slot_w, 20 mm, center: [0, j.floor_z + slot_h - 10 mm])
+    thumb = path([-p.notch_r, j.floor_z], line([p.notch_r, j.floor_z]), line([p.notch_r, j.floor_z + slot_h]), arc([-p.notch_r, j.floor_z + slot_h], through: [0, j.floor_z + 20 mm]))
+    outline = strip + tabs - mouth - thumb
+  }
+  panel = extrude(plan, j.t)
+  // Le croquis pousse vers l'avant : on recule d'une épaisseur
+  frame base = place(origin: [0, -j.t, 0], z: [0, 0, 1])
+}

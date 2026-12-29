@@ -5,14 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "faxme"
 version = "0.1.0"
-description = "Courrier papier entre enfants, sans écran"
+description = "La boîte à lettres d'un enfant : il écrit sur papier, on lui répond par e-mail"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "pillow>=10.0"]
 
 [project.optional-dependencies]
 # Uniquement sur le Raspberry Pi. Volontairement hors des dépendances de base
 # pour que le pipeline reste testable sur un PC.
-pi = ["picamera2", "gpiozero"]
+pi = ["picamera2", "gpiozero", "pygame-ce>=2.5", "pillow-heif"]
+# L'interface, pour l'essayer sur un PC.
+ecran = ["pygame-ce>=2.5"]
+heic = ["pillow-heif"]
 dev = ["pytest>=7"]
 
 [project.scripts]

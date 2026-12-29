@@ -1,0 +1,22 @@
+partdown 3
+part "Raspberry Pi Zero 2 W" {
+  color "#2f7d4f"
+  mass 10 g
+  bought
+  designation "Raspberry Pi Zero 2 W, déjà en main"
+  // Prises vers le bas, posé sur entretoises de 5 mm
+  sketch board_plan on xy(5 mm) {
+    board = rect(65 mm, 30 mm, corner: 3 mm)
+    holes = repeat(circle(d: 2.7 mm), at: grid(center: [0, 0], count: [2, 2], step: [58 mm, 23 mm]))
+    outline = board - holes
+  }
+  board = extrude(board_plan, 1.4 mm)
+  sketch chips on board.top {
+    soc = rect(15 mm, 15 mm, center: [-7 mm, 0])
+    ports = repeat(rect(8 mm, 6 mm), at: [[8.9 mm, -13 mm], [21.5 mm, -13 mm]])
+    hdmi = rect(11 mm, 7 mm, center: [-20.1 mm, -12.5 mm])
+  }
+  parts = extrude(chips, 3 mm)
+  color parts "#b9bdc2"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -8,6 +8,7 @@ un enfant de 7 ans qui apprend encore à lire.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -34,15 +35,29 @@ def _font(config: Config, size: int) -> ImageFont.FreeTypeFont:
     return load_font(size)
 
 
+# « Le mar. 29 déc. 2026 à 18:02, Raph <…> a écrit : », parfois coupé sur deux
+# lignes : tout ce qui suit est la lettre à laquelle on répond.
+_QUOTED = re.compile(
+    r"^[ \t]*(?:Le\b[^\n]*(?:\n[^\n]*)?\ba écrit\s*:|On\b[^\n]*(?:\n[^\n]*)?\bwrote:"
+    r"|-{2,} ?(?:Message d'origine|Original Message)).*",
+    re.MULTILINE | re.DOTALL,
+)
+# Les téléphones signent sans le « -- » réglementaire.
+_PHONE = re.compile(r"^\s*(?:Envoyé (?:de|depuis|à partir de)|Sent from|Télécharger Outlook|Obtenir Outlook)\b.*")
+
+
 def clean(text: str) -> list[str]:
-    """Retire les citations et la signature : on n'imprime que le message."""
+    """Retire les citations et la signature : on ne garde que le message."""
+    text = _QUOTED.sub("", text.replace("\r\n", "\n").replace("\xa0", " "))
     lines: list[str] = []
-    for raw in text.replace("\r\n", "\n").split("\n"):
+    for raw in text.split("\n"):
         line = raw.rstrip()
         if line.strip() == "--":
             break  # début de signature
         if line.startswith(">"):
             continue  # citation de la réponse précédente
+        if _PHONE.match(line):
+            continue
         lines.append(line)
     while lines and not lines[-1].strip():
         lines.pop()

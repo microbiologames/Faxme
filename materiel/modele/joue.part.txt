@@ -1,0 +1,59 @@
+partdown 3
+part "Joue" {
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#d9b98a"
+  made by laser
+
+  // Toutes les cotes communes sont ici : les autres panneaux les lisent.
+  param t = 3 mm in 2.6..3.4 mm "Épaisseur réelle du bois"
+  param jeu = 0.1 mm in 0..0.4 mm "Jeu des mortaises"
+  param width = 250 mm in 240..300 mm "Largeur intérieure"
+  param depth = 184 mm in 180..220 mm "Profondeur"
+  param height = 239 mm in 230..260 mm "Hauteur du dessus"
+  param lean = 18 deg in 14..22 deg "Inclinaison de la façade"
+  param lip = 6 mm in 3..10 mm "Débord des joues"
+  param floor_z = 11 mm in 10..14 mm "Hauteur du plancher"
+  param knee_z = 50 mm in 48..60 mm "Bas de la façade"
+  param tab = 20 mm in 15..30 mm "Longueur des tenons"
+
+  let slope = (height - knee_z) / cos(lean)
+  let run = slope * sin(lean)
+  let top_y = run + 4 mm
+  let back_y = depth - t
+  // Milieu de l'épaisseur de la façade, à la distance v du bas
+  let on_slope = formula(v, is: [v * sin(lean) + t / 2 * cos(lean), knee_z + v * cos(lean) - t / 2 * sin(lean)])
+
+  // La silhouette dépasse des panneaux : les chants restent cachés
+  let nose = lip / cos(lean) - lip * tan(lean)
+  sketch profile on yz(width / 2) {
+    skin = polygon([[-lip, 0], [depth + lip, 0], [depth + lip, height + lip], [run - nose + 1 mm, height + lip], [-lip, knee_z - 1 mm]], corner: [5 mm, 5 mm, 16 mm, 16 mm, 20 mm])
+    // Deux pieds : la boîte ne boite pas sur une table bombée
+    feet = polygon([[26 mm, -1 mm], [depth - 20 mm, -1 mm], [depth - 26 mm, 3 mm], [32 mm, 3 mm]])
+    outline = skin - feet
+  }
+  panel = extrude(profile, t)
+
+  // Mortaises : chaque panneau se bloque dans les deux joues
+  sketch slots_plan on yz(width / 2) {
+    base_a = rect(tab + jeu, t + jeu, center: [45 mm, floor_z - t / 2])
+    base_b = rect(tab + jeu, t + jeu, center: [135 mm, floor_z - t / 2])
+    front_a = rect(t + jeu, 14 mm + jeu, center: [t / 2, floor_z + 25 mm])
+    slope_a = rect(t + jeu, tab + jeu, center: on_slope(32 mm), turn: -lean)
+    slope_b = rect(t + jeu, tab + jeu, center: on_slope(100 mm), turn: -lean)
+    slope_c = rect(t + jeu, tab + jeu, center: on_slope(166 mm), turn: -lean)
+    top_a = rect(tab + jeu, t + jeu, center: [top_y + 25 mm, height - t / 2])
+    top_b = rect(tab + jeu, t + jeu, center: [depth - 32 mm, height - t / 2])
+  }
+  slots = cut(slots_plan)
+
+  // Décor gravé : un avion en papier et sa boucle
+  sketch plane_art on panel.right {
+    wing = polygon([[128 mm, 190 mm], [70 mm, 168 mm], [90 mm, 160 mm]])
+    fold = polygon([[126.8 mm, 188 mm], [93.5 mm, 157 mm], [97 mm, 142 mm], [103 mm, 154 mm]])
+    tail = polygon([[127.6 mm, 186.4 mm], [107 mm, 152 mm], [119 mm, 147 mm]])
+    trail = repeat(circle(d: 3 mm), at: plot(k, from: 0, to: 1, count: 15, at: [92 mm - 34 mm * k + 30 mm * sin(360 deg * k), 130 mm - 98 mm * k]))
+  }
+  plane = cut(plane_art, depth: 0.3 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

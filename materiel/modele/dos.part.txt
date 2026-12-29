@@ -1,0 +1,30 @@
+partdown 3
+part "Dos" {
+  use j = part("joue.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#e3c79c"
+  made by laser
+  param pi_x = -20 mm in -40..40 mm "Raspberry Pi, position en largeur"
+  param pi_z = 160 mm in 120..180 mm "Raspberry Pi, hauteur"
+  // Démontable : quatre vis M3 dans les écrous du plancher et du dessus
+  // Il déborde du plancher et du dessus, pour garder du bois autour des vis
+  let low = j.floor_z - j.t - 4 mm
+  let high = j.height + 4 mm
+  sketch plan on xz {
+    body = rect(j.width - 0.6 mm, high - low, center: [0, (high + low) / 2])
+    screws = repeat(circle(d: 3.2 mm), at: [[-95 mm, j.floor_z - j.t / 2], [95 mm, j.floor_z - j.t / 2], [-95 mm, j.height - j.t / 2], [95 mm, j.height - j.t / 2]])
+    pi_screws = repeat(circle(d: 2.7 mm), at: grid(center: [pi_x, pi_z], count: [2, 2], step: [58 mm, 23 mm]))
+    // Aération : l'air entre en bas et sort en haut
+    vents = repeat(slot(from: [0, 0], to: [0, 24 mm], width: 4 mm), at: row(from: [40 mm, 185 mm], to: [100 mm, 185 mm], count: 6))
+    vents_low = repeat(slot(from: [0, 0], to: [0, 24 mm], width: 4 mm), at: row(from: [40 mm, 40 mm], to: [100 mm, 40 mm], count: 6))
+    // Passage de la prise micro-USB, puis deux fentes pour un collier de retenue
+    cable = rect(14 mm, 10 mm, center: [-70 mm, 45 mm], corner: 3 mm)
+    tie = repeat(rect(2 mm, 5 mm), at: [[-88 mm, 45 mm], [-82 mm, 45 mm]])
+    // Colliers : module MOSFET, adaptateur USB et faisceau restent plaqués au dos, en hauteur
+    clips = repeat(rect(2 mm, 5 mm), at: [[-100 mm, 180 mm], [-78 mm, 180 mm], [-100 mm, 145 mm], [-78 mm, 145 mm], [-100 mm, 110 mm], [-92 mm, 110 mm], [-30 mm, 110 mm], [-22 mm, 110 mm]])
+    outline = body - screws - pi_screws - vents - vents_low - cable - tie - clips
+  }
+  panel = extrude(plan, j.t)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame pi_seat = place(origin: [pi_x, -j.t, pi_z], z: [0, -1, 0], x: [1, 0, 0])
+}

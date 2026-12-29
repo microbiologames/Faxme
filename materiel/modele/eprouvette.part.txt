@@ -1,0 +1,31 @@
+partdown 3
+part "Éprouvette d'ajustement" {
+  use j = part("joue.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#c99e66"
+  made by laser
+  // À couper en premier : la mortaise où le bord entre en forçant un peu donne l'épaisseur à régler
+  let widths = [2.7 mm, 2.8 mm, 2.9 mm, 3 mm, 3.1 mm, 3.2 mm, 3.3 mm]
+  sketch plan on xy {
+    plate = rect(110 mm, 40 mm, center: [0, 0], corner: 3 mm)
+    m0 = rect(widths[0], 20.1 mm, center: [-45 mm, 5 mm])
+    m1 = rect(widths[1], 20.1 mm, center: [-30 mm, 5 mm])
+    m2 = rect(widths[2], 20.1 mm, center: [-15 mm, 5 mm])
+    m3 = rect(widths[3], 20.1 mm, center: [0, 5 mm])
+    m4 = rect(widths[4], 20.1 mm, center: [15 mm, 5 mm])
+    m5 = rect(widths[5], 20.1 mm, center: [30 mm, 5 mm])
+    m6 = rect(widths[6], 20.1 mm, center: [45 mm, 5 mm])
+    outline = plate - m0 - m1 - m2 - m3 - m4 - m5 - m6
+  }
+  panel = extrude(plan, j.t)
+  sketch labels on panel.top {
+    n0 = text("2,7", height: 4 mm, font: bold, at: [-45 mm, -14 mm], align: center)
+    n1 = text("2,8", height: 4 mm, font: bold, at: [-30 mm, -14 mm], align: center)
+    n2 = text("2,9", height: 4 mm, font: bold, at: [-15 mm, -14 mm], align: center)
+    n3 = text("3,0", height: 4 mm, font: bold, at: [0, -14 mm], align: center)
+    n4 = text("3,1", height: 4 mm, font: bold, at: [15 mm, -14 mm], align: center)
+    n5 = text("3,2", height: 4 mm, font: bold, at: [30 mm, -14 mm], align: center)
+    n6 = text("3,3", height: 4 mm, font: bold, at: [45 mm, -14 mm], align: center)
+  }
+  marks = cut(labels, depth: 0.3 mm)
+}

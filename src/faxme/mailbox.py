@@ -15,13 +15,14 @@ part du principe qu'un message est hostile jusqu'à preuve du contraire.
 from __future__ import annotations
 
 import email
+import html
 import imaplib
 import re
 import smtplib
 import subprocess
 import tempfile
 import unicodedata
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from email import policy as email_policy
 from email.message import EmailMessage
 from email.utils import parseaddr
@@ -29,7 +30,7 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 from . import pipeline, textletter, ticket
 from .config import Config
@@ -54,8 +55,10 @@ class MissingKeyword(Rejected):
 @dataclass
 class Accepted:
     contact: Contact
-    pages: list[np.ndarray]
+    pages: list[np.ndarray]  # pour l'imprimante
     external_id: str
+    text: str = ""  # pour l'écran
+    photos: list[Image.Image] = field(default_factory=list)
 
 
 # --- la décision -------------------------------------------------------------
@@ -136,18 +139,24 @@ def _email_pipeline_config(config: Config) -> Config:
 
 
 def _open_image(payload: bytes) -> Image.Image:
+    def decode() -> Image.Image:
+        # Un téléphone tourne la photo par une simple étiquette EXIF.
+        return ImageOps.exif_transpose(Image.open(BytesIO(payload))).convert("RGB")
+
     try:
-        return Image.open(BytesIO(payload)).convert("RGB")
+        return decode()
     except Exception:
         try:  # les photos d'iPhone arrivent parfois en HEIC
             import pillow_heif
 
             pillow_heif.register_heif_opener()
+            return decode()
         except ImportError as error:
             raise Rejected(
                 "image illisible (HEIC ? installer 'faxme[heic]')"
             ) from error
-        return Image.open(BytesIO(payload)).convert("RGB")
+        except Exception as error:
+            raise Rejected("image illisible") from error
 
 
 def _pdf_first_page(payload: bytes) -> Image.Image:
@@ -211,8 +220,58 @@ def pages_from(message: EmailMessage, config: Config) -> list[np.ndarray]:
     raise Rejected("ni image exploitable ni texte")
 
 
-def accept(message: EmailMessage, book: AddressBook, config: Config) -> Accepted:
-    """Décide si un message a le droit d'atteindre le papier. Lève ``Rejected`` sinon."""
+def _body_text(message: EmailMessage) -> str:
+    body = message.get_body(preferencelist=("plain", "html"))
+    if body is None:
+        return ""
+    text = body.get_content()
+    if body.get_content_type() == "text/html":
+        text = re.sub(r"(?is)<(style|script|head|blockquote)\b.*?</\1>", "", text)
+        text = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr)>", "\n", text)
+        text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return "\n".join(textletter.clean(text))
+
+
+def letter_from(message: EmailMessage, config: Config) -> tuple[str, list[Image.Image]]:
+    """Ce qu'on montre à l'écran : le texte, et les photos en couleur."""
+    mail = config.mail
+    limit = mail.max_attachment_mb * 1024 * 1024
+    text = _body_text(message)
+    photos: list[Image.Image] = []
+    unreadable = False
+    for part in message.walk():
+        if len(photos) >= mail.max_pages:
+            break
+        content_type = (part.get_content_type() or "").lower()
+        if content_type not in IMAGE_TYPES and content_type != "application/pdf":
+            continue
+        payload = part.get_payload(decode=True) or b""
+        if not payload:
+            continue
+        try:
+            if len(payload) > limit:
+                raise Rejected("pièce jointe trop lourde")
+            is_pdf = content_type == "application/pdf"
+            photo = _pdf_first_page(payload) if is_pdf else _open_image(payload)
+        except Rejected:
+            unreadable = True
+            continue
+        if min(photo.size) < 100:
+            continue  # logo de signature
+        photo.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+        photos.append(photo)
+    if unreadable:
+        # Le dire : sinon l'enfant croit que la photo promise n'a pas été jointe.
+        text = f"{text}\n\n(Une photo n'a pas pu s'afficher.)".strip()
+    if not text and not photos:
+        raise Rejected("ni image exploitable ni texte")
+    return text, photos
+
+
+def accept(
+    message: EmailMessage, book: AddressBook, config: Config, *, for_screen: bool = False
+) -> Accepted:
+    """Décide si un message a le droit d'atteindre l'enfant. Lève ``Rejected`` sinon."""
     sender = sender_address(message)
     contact = book.by_address(sender)
     if contact is None or contact.kind != "email":
@@ -233,6 +292,9 @@ def accept(message: EmailMessage, book: AddressBook, config: Config) -> Accepted
     if not external_id:
         raise Rejected(f"{sender} : message sans Message-ID")
 
+    if for_screen:
+        text, photos = letter_from(message, config)
+        return Accepted(contact, [], external_id, text, photos)
     return Accepted(contact=contact, pages=pages_from(message, config), external_id=external_id)
 
 
@@ -240,7 +302,7 @@ def accept(message: EmailMessage, book: AddressBook, config: Config) -> Accepted
 
 
 def build_outgoing(
-    ink: np.ndarray, contact: Contact, config: Config, child_name: str
+    letter: np.ndarray | Image.Image, contact: Contact, config: Config, child_name: str
 ) -> EmailMessage:
     """Le message envoyé à un adulte : l'image, et une invitation à répondre."""
     message = EmailMessage()
@@ -256,13 +318,18 @@ def build_outgoing(
     message.set_content(
         f"{child_name} t'a écrit. Sa lettre est en pièce jointe.\n\n"
         "Réponds à ce message, même juste avec une photo d'un mot ou d'un "
-        f"dessin : {child_name} pourra l'imprimer et le lire tout seul.\n"
+        f"dessin : {child_name} pourra le lire tout seul.\n"
         "(Réponds sans changer l'objet : c'est lui qui fait arriver la lettre.)\n"
     )
     buffer = BytesIO()
-    ticket.to_image(ink).save(buffer, format="PNG")
+    if isinstance(letter, Image.Image):
+        letter.save(buffer, format="JPEG", quality=88)
+        kind, name = "jpeg", "lettre.jpg"
+    else:
+        ticket.to_image(letter).save(buffer, format="PNG")
+        kind, name = "png", "lettre.png"
     message.add_attachment(
-        buffer.getvalue(), maintype="image", subtype="png", filename="lettre.png"
+        buffer.getvalue(), maintype="image", subtype=kind, filename=name
     )
     return message
 
@@ -277,14 +344,13 @@ def build_hint(to_address: str, config: Config, child_name: str) -> EmailMessage
     message = EmailMessage()
     message["From"] = config.mail.address
     message["To"] = to_address
-    message["Subject"] = f"Ton message n'a pas été imprimé — mets {keyword} dans l'objet"
+    message["Subject"] = f"{child_name} n'a pas reçu ton message — mets {keyword} dans l'objet"
     message["Auto-Submitted"] = "auto-replied"
     message.set_content(
-        f"Ton message est bien arrivé, mais {child_name} ne l'a pas reçu sur "
-        "papier.\n\n"
-        f"Pour qu'une lettre soit imprimée, l'objet du message doit contenir "
+        f"Ton message est bien arrivé, mais {child_name} ne peut pas le lire.\n\n"
+        f"Pour qu'une lettre lui parvienne, l'objet du message doit contenir "
         f"{keyword}. C'est tout ; le reste de l'objet est libre.\n\n"
-        "Renvoie-le avec cet objet et il sortira de la boîte.\n"
+        "Renvoie-le avec cet objet et il arrivera dans sa boîte.\n"
     )
     return message
 
@@ -302,10 +368,12 @@ class Gateway:
         with imaplib.IMAP4_SSL(mail.imap_host, mail.imap_port) as client:
             client.login(mail.address, self._password)
             client.select("INBOX")
-            _, data = client.search(None, "UNSEEN")
+            _, data = client.uid("SEARCH", None, "UNSEEN")
             messages = []
             for number in data[0].split():
-                _, payload = client.fetch(number, "(RFC822)")
+                # PEEK laisse le message « non lu » : après une coupure en pleine relève,
+                # il sera repris au tour suivant au lieu d'être oublié.
+                _, payload = client.uid("FETCH", number, "(BODY.PEEK[])")
                 if payload and payload[0]:
                     messages.append(
                         (number, email.message_from_bytes(payload[0][1], policy=email_policy.default))
@@ -313,7 +381,7 @@ class Gateway:
             return messages
 
     def delete(self, numbers: list[bytes]) -> None:
-        """Supprime définitivement, corbeille comprise : rien ne se garde (§7.6)."""
+        """Retire les messages de la boîte de réception (identifiants UID)."""
         if not numbers:
             return
         mail = self.config.mail
@@ -321,7 +389,11 @@ class Gateway:
             client.login(mail.address, self._password)
             client.select("INBOX")
             for number in numbers:
-                client.store(number, "+FLAGS", "\\Deleted")
+                if mail.imap_host.endswith("gmail.com"):
+                    # Par défaut, Gmail archive ce qu'on supprime en IMAP. L'étiquette
+                    # le met à la corbeille, que Gmail vide au bout de 30 jours.
+                    client.uid("STORE", number, "+X-GM-LABELS", "(\\Trash)")
+                client.uid("STORE", number, "+FLAGS", "(\\Deleted)")
             client.expunge()
 
     def send(self, message: EmailMessage) -> None:

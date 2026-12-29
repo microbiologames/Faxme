@@ -49,9 +49,12 @@ class PiCameraSource(Source):
                 main={"size": tuple(config.capture.resolution)}
             )
         )
+        # Sans cela, l'objectif reste réglé au loin et une feuille à 20 cm est floue.
+        self._camera.set_controls({"AfMode": 1})  # 1 = mise au point à la demande
         self._camera.start()
 
     def grab(self) -> Image.Image:  # pragma: no cover - dépend du matériel
+        self._camera.autofocus_cycle()
         return self._camera.capture_image("main").convert("RGB")
 
     def close(self) -> None:  # pragma: no cover - dépend du matériel

@@ -199,6 +199,19 @@ class QuotaConfig:
 
 
 @dataclass(frozen=True)
+class ScreenConfig:
+    """L'écran, les deux boutons et leurs voyants. Broche 0 = non câblée."""
+
+    idle_seconds: int = 120  # sans rien toucher, l'écran s'éteint
+    keep_letters: int = 10  # lettres déjà lues qu'on peut relire
+    read_pin: int = 27  # bouton bleu, LIRE
+    write_pin: int = 17  # bouton vert, ÉCRIRE
+    lamp_pin: int = 22  # lumière du bouton bleu : tu as du courrier
+    light_pin: int = 23  # éclairage de la feuille, pendant la photo
+    backlight_pin: int = 0  # coupe le rétroéclairage si l'écran ne sait pas le faire
+
+
+@dataclass(frozen=True)
 class Config:
     printer: PrinterConfig = field(default_factory=PrinterConfig)
     card: CardConfig = field(default_factory=CardConfig)
@@ -207,6 +220,7 @@ class Config:
     ticket: TicketConfig = field(default_factory=TicketConfig)
     mail: MailConfig = field(default_factory=MailConfig)
     quota: QuotaConfig = field(default_factory=QuotaConfig)
+    screen: ScreenConfig = field(default_factory=ScreenConfig)
     contacts: tuple = ()
 
     @classmethod
@@ -223,6 +237,7 @@ class Config:
             "ticket": TicketConfig,
             "mail": MailConfig,
             "quota": QuotaConfig,
+            "screen": ScreenConfig,
         }
         kwargs = {}
         for name, klass in sections.items():
@@ -240,7 +255,11 @@ class Config:
         from .contacts import Contact
 
         kwargs["contacts"] = tuple(
-            Contact.from_dict(entry) for entry in raw.get("contacts", [])
+            Contact.from_dict(
+                {**entry, "photo": str(Path(path).parent / entry["photo"])}
+                if entry.get("photo") else entry
+            )
+            for entry in raw.get("contacts", [])
         )
         return cls(**kwargs)
 

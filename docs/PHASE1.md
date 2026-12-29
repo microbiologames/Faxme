@@ -92,11 +92,11 @@ qu'à celui qui écrit le premier.
 
 À recopier tel quel dans un message aux grands-parents :
 
-> Raphaël a une petite boîte qui imprime le courrier sur du papier, et il peut la
-> relever tout seul — il n'y a pas d'écran.
+> Raphaël a sa propre boîte à lettres : il lit tes messages tout seul et te répond sur
+> papier.
 >
 > Pour lui écrire, envoie un e-mail à **raphael.faxme@gmail.com**, avec
-> **RAPH.FAXME** dans l'objet — c'est ce qui déclenche l'impression, sans ça le message
+> **RAPH.FAXME** dans l'objet — c'est ce qui fait arriver la lettre, sans ça le message
 > est ignoré. Tu peux ajouter ce que tu veux après dans l'objet.
 >
 > Tu peux taper ton message directement, ou mieux : écris-lui un mot à la main sur une
@@ -106,7 +106,7 @@ qu'à celui qui écrit le premier.
 > Quand Raphaël te répondra, tu recevras sa lettre par e-mail : réponds simplement à son
 > message sans changer l'objet, et ça marchera tout seul.
 >
-> Il verra une lumière s'allumer, appuiera sur un bouton, et ta lettre sortira.
+> Il verra un bouton s'allumer, appuiera dessus, et lira ta lettre.
 
 ## 4. Utiliser depuis un PC, sans matériel
 
@@ -120,37 +120,10 @@ faxme -c boite.toml envoyer photo.jpg --a Mamie
 L'état vit dans `var/` : `var/state.db` pour la base, `var/messages/` pour les images
 en transit.
 
-## 5. Sur le Pi : le service
+## 5. Sur le Pi
 
-```bash
-faxme -c boite.toml boite \
-  --peripherique /dev/usb/lp0 \
-  --bouton-envoi 17 --bouton-impression 27 \
-  --voyant-courrier 22 --voyant-erreur 23
-```
-
-Il relève la boîte toutes les minutes en tâche de fond et surveille deux boutons :
-**envoyer** (numérise la fiche et l'envoie) et **imprimer** (sort la lettre reçue la
-plus ancienne). Le tableau de bord complet — huit voyants, roue de sélection, quatre
-sons — est la phase 2 ; ici deux voyants facultatifs suffisent à ne pas être aveugle.
-
-En service permanent, avec systemd :
-
-```ini
-[Unit]
-Description=Faxme
-After=network-online.target
-
-[Service]
-ExecStart=/usr/local/bin/faxme -c /etc/faxme/boite.toml boite
-Environment=FAXME_MAIL_PASSWORD=xxxxxxxxxxxxxxxx
-Restart=always
-RestartSec=5
-User=faxme
-
-[Install]
-WantedBy=multi-user.target
-```
+Le service complet, avec l'écran et les boutons, est décrit dans
+[BOITE.md](BOITE.md).
 
 ## 6. Les règles que le service applique tout seul
 
@@ -159,8 +132,8 @@ WantedBy=multi-user.target
 | **Quota** | 5 envois par jour, remis à zéro à 4 h. La réception n'est jamais bloquée : on ne punit pas un enfant pour ce qu'un autre a fait. |
 | **Mode nuit** | 20 h – 7 h : ni envoi ni impression. Le courrier arrivé la nuit attend le matin, rien n'est perdu. |
 | **Idempotence** | Un même e-mail relevé deux fois n'est imprimé qu'une fois, y compris après un redémarrage en plein traitement. |
-| **Purge** | L'image est effacée une fois imprimée ou envoyée. La dernière lettre imprimée reste 24 h, pour la réimprimer si le ticket s'est déchiré. |
-| **Suppression côté serveur** | Le message est supprimé de Gmail après traitement, corbeille comprise. |
+| **Purge** | Les 10 dernières lettres lues restent relisibles, les autres sont effacées de la boîte. |
+| **Suppression côté serveur** | Le message part dans la corbeille Gmail, vidée par Gmail au bout de 30 jours. Les lettres envoyées restent dans « Messages envoyés ». |
 | **Rappel de la règle** | Un contact du carnet qui oublie le mot-clé reçoit une explication, au plus une fois par jour. |
 
 ## 7. Ce que la passerelle ne peut pas tenir

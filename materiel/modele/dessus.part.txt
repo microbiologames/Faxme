@@ -1,0 +1,21 @@
+partdown 3
+part "Dessus" {
+  use j = part("joue.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#e3c79c"
+  made by laser
+  param cam_y = 88 mm in 84..96 mm "Caméra, au-dessus du centre de la feuille"
+  // Il porte la caméra, à l'aplomb du centre de la feuille
+  sketch plan on xy(j.height) {
+    body = rect(j.width, j.back_y - j.top_y, center: [0, (j.back_y + j.top_y) / 2])
+    tabs = repeat(rect(j.width + 2 * j.t, j.tab), at: [[0, j.top_y + 25 mm], [0, j.depth - 32 mm]])
+    // Plan Camera Module 3 : trous de 2,2 à 21 x 12,5 mm, à 0 et 12,5 de l'axe optique
+    cam_screws = repeat(circle(d: 2.2 mm), at: grid(center: [0, cam_y - 6.25 mm], count: [2, 2], step: [21 mm, 12.5 mm]))
+    nuts = repeat(rect(5.6 mm, 2.6 mm), at: [[-95 mm, j.back_y - 5.5 mm], [95 mm, j.back_y - 5.5 mm]])
+    channels = repeat(rect(3.2 mm, 24 mm), at: [[-95 mm, j.back_y], [95 mm, j.back_y]])
+    outline = body + tabs - cam_screws - nuts - channels
+  }
+  panel = extrude(plan, j.t, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame cam_seat = place(origin: [0, cam_y, j.height - j.t], z: [0, 0, -1], x: [-1, 0, 0])
+}

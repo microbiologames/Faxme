@@ -11,6 +11,7 @@ from datetime import datetime
 from email.message import EmailMessage
 
 import numpy as np
+from PIL import Image
 
 from . import escpos, mailbox, ticket
 from .config import Config
@@ -43,8 +44,10 @@ class CollectReport:
         )
 
 
-def collect(store: Store, config: Config, gateway: Gateway) -> CollectReport:
-    """Relève la boîte aux lettres et met le courrier en attente d'impression.
+def collect(
+    store: Store, config: Config, gateway: Gateway, *, for_screen: bool = False
+) -> CollectReport:
+    """Relève la boîte aux lettres et met le courrier en attente.
 
     Le message est supprimé du serveur **uniquement** si son sort est réglé :
     enregistré, refusé, ou déjà connu. En cas d'erreur inattendue on le laisse
@@ -57,7 +60,7 @@ def collect(store: Store, config: Config, gateway: Gateway) -> CollectReport:
 
     for number, message in gateway.fetch():
         try:
-            accepted = mailbox.accept(message, book, config)
+            accepted = mailbox.accept(message, book, config, for_screen=for_screen)
         except MissingKeyword as reason:
             # Un adulte du carnet a simplement oublié l'objet : on le lui dit,
             # au lieu de le laisser croire que sa lettre est arrivée.
@@ -77,6 +80,8 @@ def collect(store: Store, config: Config, gateway: Gateway) -> CollectReport:
             contact=accepted.contact.name,
             source="email",
             pages=accepted.pages,
+            text=accepted.text,
+            photos=accepted.photos,
             external_id=accepted.external_id,
         )
         if stored is None:
@@ -113,7 +118,7 @@ def _forward_unknown(message: EmailMessage, config: Config, gateway: Gateway) ->
     forward["To"] = destination
     forward["Subject"] = "Faxme : message refusé"
     forward.set_content(
-        "Un message a été refusé et n'a pas été imprimé.\n"
+        "Un message a été refusé et n'a pas été montré.\n"
         f"Expéditeur annoncé : {message.get('From', '(inconnu)')}\n"
         f"Objet : {message.get('Subject', '(sans objet)')}\n"
     )
@@ -155,7 +160,7 @@ def send_letter(
     config: Config,
     gateway: Gateway,
     contact: Contact,
-    ink: np.ndarray,
+    letter: np.ndarray | Image.Image,
     *,
     child_name: str | None = None,
     now: datetime | None = None,
@@ -172,13 +177,13 @@ def send_letter(
         raise ValueError(f"{contact.name} n'est pas un contact e-mail")
 
     message = store.add(
-        direction="out", contact=contact.name, source="email", pages=[ink],
-        created_at=now,
+        direction="out", contact=contact.name, source="email", created_at=now,
+        **({"photos": [letter]} if isinstance(letter, Image.Image) else {"pages": [letter]}),
     )
     try:
         gateway.send(
             mailbox.build_outgoing(
-                ink, contact, config, child_name or config.ticket.sender
+                letter, contact, config, child_name or config.ticket.sender
             )
         )
     except Exception:

@@ -2,22 +2,23 @@
 
 ## 0. Le cadre du prototype (décidé)
 
-- **Une seule boîte**, celle de Raph, construite autour du **Pi Zero 2 W**. Le Pi 4 reste
-  dans la borne où il est installé. Aucune boîte ne sera donnée à d'autres familles.
-- **Tous les correspondants passent par e-mail** (§7), 5 au maximum sur la roue. Le
-  meilleur copain écrit et reçoit par l'adresse de ses parents.
-- **Raph a 7 ans.**
-- **Aucune conservation des lettres.** Ni album, ni archive parentale. Les images sont
-  détruites une fois imprimées ; ce qui reste, ce sont les tickets papier. La
-  surveillance parentale se fait sur le papier, comme pour n'importe quel courrier.
+- **Une seule boîte**, celle de Raph (7 ans), autour du **Pi Zero 2 W**. Le Pi 4 reste dans
+  la borne et aucune boîte n'est donnée à d'autres familles.
+- **Raph écrit et dessine sur papier, il lit sur un écran.** Les réponses sont surtout du
+  texte tapé : une imprimante n'aurait fait que remplacer l'écran.
+- **L'écran est éteint au repos** et ne s'allume que si Raph appuie sur un bouton. Le bouton
+  bleu s'éclaire quand il y a du courrier. Pas de cloche.
+- **Le destinataire se choisit en touchant son visage**, 5 au maximum. Pas de roue.
+- **Tous les correspondants passent par e-mail** (§7). Le copain écrit par l'adresse de ses
+  parents.
+- **Les 10 dernières lettres lues restent relisibles**, puis s'effacent.
 
-> Ce document a d'abord été écrit pour deux boîtes reliées entre elles. Ce qui ne
-> concernait que la seconde est **abandonné** et gardé pour mémoire : le lien direct par
-> Tailscale (§4.3), les échanges `/v1/*` (§6.1), la comparaison des cartes (§10.5) et la
-> boîte chez le copain (§11).
+La boîte actuelle est décrite dans [docs/BOITE.md](docs/BOITE.md).
 
-Ces choix ferment beaucoup de portes, et c'est tant mieux : ils rendent le
-prototype plus simple, pas moins.
+> La suite de ce document a été écrite pour deux boîtes sans écran, avec imprimante. Elle
+> garde la trace des raisonnements ; en cas de contradiction, c'est la liste ci-dessus et
+> `docs/BOITE.md` qui font foi. Restent valables : la passerelle e-mail (§7), le quota et le
+> mode nuit (§8), les mesures du Zero 2 W (§9.1) et la fiabilité (§10).
 
 ## 1. L'idée en une phrase
 
@@ -579,8 +580,8 @@ voyant un peu optimiste.
 
 C'est le vrai prix de cette passerelle, et il ne se contourne pas.
 
-Côté boîte, on peut tenir la règle : le message est **supprimé du serveur IMAP après
-impression** (corbeille vidée comprise), et les envois ne sont pas enregistrés dans les
+Côté boîte, on peut tenir la règle : le message est **mis à la corbeille Gmail**, qui se
+vide au bout de 30 jours ; Gmail garde en revanche une copie des envois dans les
 « messages envoyés ». Côté adulte, non : sa copie reste dans sa boîte aux lettres pour
 toujours, et le message a transité par son fournisseur.
 

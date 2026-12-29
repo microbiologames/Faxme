@@ -1,0 +1,28 @@
+partdown 3
+part "Écran 7 pouces" {
+  color "#20242a"
+  mass 200 g
+  bought
+  designation "Écran HDMI tactile 7 pouces 1024 x 600 (MPI7002), déjà en main"
+  // rough: composants simplifiés ; contours, trous et zone visible d'après le plan du fabricant
+  sketch glass_plan on xy { outline = rect(164.28 mm, 99.17 mm, center: [0, 2.47 mm], corner: 2 mm) }
+  glass = extrude(glass_plan, 7.28 mm, down: true)
+  sketch pcb_plan on xy(-7.28 mm) {
+    board = rect(164.9 mm, 106.96 mm, center: [0, 0])
+    ears = repeat(slot(from: [0, -57.48 mm], to: [0, 57.48 mm], width: 8 mm), at: [[-78.45 mm, 0], [78.45 mm, 0]])
+    holes = repeat(circle(d: 3 mm), at: grid(center: [0, 0], count: [2, 2], step: [156.9 mm, 114.96 mm]))
+    outline = board + ears - holes
+  }
+  pcb = extrude(pcb_plan, 1.6 mm, down: true)
+  sketch plugs_plan on xy(-8.88 mm) {
+    hdmi = rect(14 mm, 15 mm, center: [75.5 mm, 41.9 mm])
+    usb_a = rect(6 mm, 8 mm, center: [79.5 mm, 23.5 mm])
+    usb_b = rect(6 mm, 8 mm, center: [79.5 mm, 10.4 mm])
+    chip = rect(20 mm, 14 mm, center: [-8 mm, 20 mm])
+  }
+  plugs = extrude(plugs_plan, 6.27 mm, down: true)
+  sketch view_plan on glass.top { outline = rect(154.21 mm, 85.92 mm, center: [-1.65 mm, 4.82 mm]) }
+  lit = cut(view_plan, depth: 0.05 mm)
+  color lit.floor "#f3ecdc"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,23 @@
+partdown 3
+part "Caméra" {
+  color "#2f7d4f"
+  mass 4 g
+  bought
+  designation "Raspberry Pi Camera Module 3 (SC0872)"
+  // Axe optique à l'origine, dos du circuit à 5 mm du dessus (entretoises)
+  sketch board_plan on xy(5 mm) {
+    board = rect(25 mm, 23.862 mm, center: [0, -2.47 mm], corner: 2 mm)
+    holes = repeat(circle(d: 2.2 mm), at: grid(center: [0, -6.25 mm], count: [2, 2], step: [21 mm, 12.5 mm]))
+    outline = board - holes
+  }
+  board = extrude(board_plan, 1.12 mm)
+  sketch lens_plan on board.top { outline = rect(10.8 mm, 10.8 mm) }
+  lens = extrude(lens_plan, 3.875 mm)
+  sketch glass_plan on lens.top { outline = circle(d: 5.75 mm) }
+  glass = extrude(glass_plan, 3.1 mm)
+  color lens "#23262b"
+  color glass "#23262b"
+  sketch plug_plan on board.bottom { outline = rect(19.6 mm, 5.7 mm, center: [0, 6.6 mm]) }
+  plug = extrude(plug_plan, 2.75 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

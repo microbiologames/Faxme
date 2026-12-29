@@ -1,0 +1,13 @@
+partdown 3
+part "Patin caoutchouc" {
+  color "#7a7f86"
+  material "Rubber" (density: 1100 kg/m3)
+  bought
+  designation "Patin adhésif caoutchouc, diamètre 19 mm, hauteur 9,5 mm"
+  // Plus haut que le vide sous le plancher : la boîte repose dessus et ne glisse pas quand Raph appuie
+  param high = 9.5 mm in 9..12 mm "Hauteur du patin"
+  sketch plan on xy { outline = circle(d: 19 mm) }
+  pad = extrude(plan, high, down: true)
+  soft = fillet(edges(pad.end, pad.sides), 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

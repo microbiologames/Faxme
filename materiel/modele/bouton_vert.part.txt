@@ -1,0 +1,19 @@
+partdown 3
+part "Bouton ÉCRIRE" {
+  color "#3f9b5b"
+  mass 25 g
+  bought
+  designation "Bouton arcade vert 27,5 mm Gotronic BD306V, commandé"
+  // rough: collerette et corps supposés ; seuls le perçage 27,5 et la hauteur 67 sont donnés
+  sketch rim_plan on xy { outline = circle(d: 33 mm) }
+  rim = extrude(rim_plan, 4 mm)
+  soft = fillet(edges(rim.top, rim.sides), 2 mm)
+  sketch cap_plan on rim.top { outline = circle(d: 23 mm) }
+  cap = extrude(cap_plan, 5 mm)
+  dome = fillet(edges(cap.top, cap.sides), 2.5 mm)
+  sketch body_plan on rim.bottom { outline = circle(d: 26.8 mm) }
+  body = extrude(body_plan, 36 mm)
+  sketch switch_plan on body.end { outline = rect(20 mm, 11 mm) }
+  switch = extrude(switch_plan, 22 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

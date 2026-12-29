@@ -13,7 +13,7 @@ rotate_quarters = 0
 gray_channel = "auto"
 
 [ticket]
-sender = "Nino"
+sender = "Raph"            # son prénom, dans les e-mails envoyés
 
 [pipeline]
 # Réglage du Pi Zero 2 W (512 Mo) : moins de mémoire, même ticket.
@@ -58,10 +58,19 @@ night_end_hour = 7
 name = "Mamie"          # le nom imprimé sur le ticket, jamais celui du message
 kind = "email"
 address = "mamie@example.com"
-wheel = 2
+# photo = "visages/mamie.jpg"   # son visage à l'écran ; sinon son initiale
 
 [[contacts]]
 name = "Papa"
 kind = "email"
 address = "papa@example.com"
-wheel = 3
+
+# --- l'écran et les broches (0 = non câblée) ----------------------------------
+[screen]
+idle_seconds = 120      # sans rien toucher, l'écran s'éteint
+keep_letters = 10       # lettres déjà lues qu'on peut relire
+read_pin = 27           # bouton bleu
+write_pin = 17          # bouton vert
+lamp_pin = 22           # lumière du bouton bleu
+light_pin = 23          # ruban LED, allumé pendant la photo
+backlight_pin = 0       # seulement si l'écran reste éclairé sans image

@@ -167,24 +167,19 @@ def cmd_calibrer(args) -> int:
 
 
 def cmd_boite(args) -> int:
-    """Phase 1 sur le Pi : relève e-mail en tâche de fond + deux boutons."""
-    from .box import run
+    """L'écran, les boutons, la caméra et le courrier. ``--demo`` pour un PC."""
+    try:
+        from .box import run
+        import pygame  # noqa: F401
+    except ImportError:
+        raise SystemExit("pygame est introuvable : pip install -e '.[ecran]'")
 
     config = _load_config(args)
-    gateway_password = os.environ.get(config.mail.password_env, "")
-    if not gateway_password:
-        raise SystemExit(f"exporte {config.mail.password_env} avant de démarrer")
-    return run(
-        config,
-        data_dir=args.donnees,
-        device=args.peripherique,
-        password=gateway_password,
-        send_pin=args.bouton_envoi,
-        print_pin=args.bouton_impression,
-        mail_pin=args.voyant_courrier,
-        error_pin=args.voyant_erreur,
-        default_contact=args.a,
-    )
+    password = ""
+    if not args.demo:
+        _open_gateway(config)  # vérifie l'adresse et le mot de passe avant d'ouvrir l'écran
+        password = os.environ[config.mail.password_env]
+    return run(config, data_dir=args.donnees, password=password, demo=args.demo, photo=args.photo)
 
 
 def cmd_boucle(args) -> int:
@@ -354,16 +349,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cadrage", choices=("trim", "card", "ink"))
     p.set_defaults(func=cmd_envoyer)
 
-    p = sub.add_parser("boite", help="sur le Pi : service complet (e-mail + boutons)")
+    p = sub.add_parser("boite", help="la boîte : écran, boutons, caméra, courrier")
+    p.add_argument("--demo", action="store_true",
+                   help="sur un PC : une fenêtre, des lettres d'exemple, aucun envoi réel")
+    p.add_argument("--photo", help="en démo, l'image que « voit » la caméra")
     p.add_argument("-d", "--donnees", default="var")
-    p.add_argument("-p", "--peripherique", default="/dev/usb/lp0")
-    p.add_argument("--bouton-envoi", type=int, default=17)
-    p.add_argument("--bouton-impression", type=int, default=27)
-    p.add_argument("--voyant-courrier", type=int, default=0)
-    p.add_argument("--voyant-erreur", type=int, default=0)
-    p.add_argument("--a", help="destinataire par défaut (la roue arrive en phase 2)")
     p.add_argument("--expediteur")
-    p.add_argument("--cadrage", choices=("trim", "card", "ink"))
     p.set_defaults(func=cmd_boite)
 
     p = sub.add_parser("boucle", help="sur le Pi : bouton → scan → impression, sans réseau")

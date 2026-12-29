@@ -16,6 +16,7 @@ class Contact:
     kind: str  # "email" ou "box"
     address: str = ""  # e-mail de l'adulte, ou nom Tailscale de la boîte
     wheel: int = 0  # position sur la roue, 0 = non attribué
+    photo: str = ""  # portrait montré à l'écran, relatif au fichier TOML
 
     def __post_init__(self) -> None:
         if self.kind not in ("email", "box"):

@@ -1,0 +1,44 @@
+partdown 3
+part "Façade" {
+  use j = part("joue.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#e3c79c"
+  made by laser
+  param screen_x = -35.5 mm in -40..-30 mm "Écran, position en largeur"
+  param screen_v = 108 mm in 100..115 mm "Écran, position en hauteur"
+  param button_d = 27.5 mm in 24..30 mm "Perçage des boutons"
+  param button_x = 93 mm in 85..100 mm "Boutons, position en largeur"
+  param read_v = 84 mm in 80..90 mm "Bouton LIRE, hauteur"
+  param write_v = 38 mm in 34..44 mm "Bouton ÉCRIRE, hauteur"
+  // Centre de la zone visible : décalé par rapport au circuit, d'après le plan MPI7002
+  let view = [screen_x - 1.65 mm, screen_v + 4.82 mm]
+  let ears = grid(center: [screen_x, screen_v], count: [2, 2], step: [156.9 mm, 114.96 mm])
+
+  // Dessinée à plat : y monte le long de la pente, z sort vers Raph
+  sketch plan on xy {
+    body = rect(j.width, j.slope, center: [0, j.slope / 2])
+    tabs = repeat(rect(j.width + 2 * j.t, j.tab), at: [[0, 32 mm], [0, 100 mm], [0, 166 mm]])
+    window = rect(155.4 mm, 87.2 mm, center: view, corner: 2 mm)
+    buttons = repeat(circle(d: button_d), at: [[button_x, read_v], [button_x, write_v]])
+    screws = repeat(circle(d: 3.2 mm), at: ears)
+    outline = body + tabs - window - buttons - screws
+  }
+  panel = extrude(plan, j.t, down: true)
+
+  // Gravures : le nom, l'enveloppe et le rôle des deux boutons
+  sketch art on panel.top {
+    title = text("Boîte à lettres", height: 11 mm, font: serif, at: [view[0], 170 mm], align: center)
+    name = text("RAPH", height: 9 mm, font: bold, at: [button_x - 6 mm, 113 mm], align: center)
+    read = text("LIRE", height: 5 mm, font: bold, at: [button_x, 60 mm], align: center)
+    write = text("ÉCRIRE", height: 5 mm, font: bold, at: [button_x, 12 mm], align: center)
+    env = rect(52 mm, 34 mm, center: [button_x - 6 mm, 150 mm], corner: 3 mm) - rect(48 mm, 30 mm, center: [button_x - 6 mm, 150 mm], corner: 1.5 mm)
+    flap = stroke([[button_x - 30.5 mm, 164 mm], [button_x - 6 mm, 145 mm], [button_x + 18.5 mm, 164 mm]], width: 2 mm)
+    wings = repeat(stroke([[0, 0], [9 mm, 0]], width: 2 mm), at: [[button_x - 45 mm, 158 mm], [button_x - 42 mm, 150 mm], [button_x - 45 mm, 142 mm]])
+  }
+  engraving = cut(art, depth: 0.3 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame seat = place(origin: [screen_x, screen_v, -j.t], z: [0, 0, 1])
+  frame weight_seat = place(origin: [-25 mm, 19 mm, -j.t], z: [0, 0, 1])
+  frame read_seat = place(origin: [button_x, read_v, 0], z: [0, 0, 1])
+  frame write_seat = place(origin: [button_x, write_v, 0], z: [0, 0, 1])
+}

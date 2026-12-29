@@ -1,0 +1,29 @@
+partdown 3
+part "Plancher" {
+  use j = part("joue.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#e3c79c"
+  made by laser
+  param slot_w = 216 mm in 212..222 mm "Largeur de la fente"
+  param notch_r = 24 mm in 20..28 mm "Encoche pour les doigts"
+
+  // Il avance dans la fente, pour que la feuille glisse sans accrocher
+  sketch plan on xy(j.floor_z) {
+    body = rect(j.width, j.back_y - j.t, center: [0, (j.back_y + j.t) / 2])
+    tongue = rect(slot_w - 1 mm, 2 * j.t, center: [0, j.t])
+    tabs = repeat(rect(j.width + 2 * j.t, j.tab), at: [[0, 45 mm], [0, 135 mm]])
+    // Encoche : on pince la feuille par le dessous
+    notch = circle(r: notch_r)
+    // Écrous M3 prisonniers : le dos se visse ici
+    nuts = repeat(rect(5.6 mm, 2.6 mm), at: [[-95 mm, j.back_y - 5.5 mm], [95 mm, j.back_y - 5.5 mm]])
+    channels = repeat(rect(3.2 mm, 24 mm), at: [[-95 mm, j.back_y], [95 mm, j.back_y]])
+    outline = body + tongue + tabs - notch - nuts - channels
+  }
+  panel = extrude(plan, j.t, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // Sous le plancher, aux quatre coins
+  frame foot_a = place(origin: [-105 mm, 24 mm, j.floor_z - j.t], z: [0, 0, 1])
+  frame foot_b = place(origin: [105 mm, 24 mm, j.floor_z - j.t], z: [0, 0, 1])
+  frame foot_c = place(origin: [-72 mm, 169 mm, j.floor_z - j.t], z: [0, 0, 1])
+  frame foot_d = place(origin: [72 mm, 169 mm, j.floor_z - j.t], z: [0, 0, 1])
+}

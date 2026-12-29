@@ -1,0 +1,22 @@
+partdown 3
+part "Guide de feuille" {
+  use j = part("joue.part")
+  material "Contreplaqué peuplier 3 mm" (density: 450 kg/m3)
+  color "#c99e66"
+  made by laser
+  param paper_w = 210 mm in 148..216 mm "Largeur de la feuille"
+  param paper_d = 148 mm in 105..160 mm "Profondeur de la feuille"
+  param paper_y = 14 mm in 12..24 mm "Retrait de la feuille"
+  // Un U collé au plancher : il cale la feuille au même endroit à chaque fois
+  let back = paper_y + paper_d + 1 mm
+  let half_w = paper_w / 2 + 1.5 mm
+  sketch plan on xy(j.floor_z) {
+    frame_out = rect(236 mm, back + 12 mm - 5 mm, center: [0, (back + 17 mm) / 2], corner: 4 mm)
+    pocket = polygon([[-half_w - 3 mm, 0], [half_w + 3 mm, 0], [half_w, 24 mm], [half_w, back], [-half_w, back], [-half_w, 24 mm]])
+    // Dégagement des écrous du plancher
+    nut_room = repeat(rect(9 mm, 14 mm), at: [[-95 mm, j.back_y - 6 mm], [95 mm, j.back_y - 6 mm]])
+    outline = frame_out - pocket - nut_room
+  }
+  panel = extrude(plan, j.t)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

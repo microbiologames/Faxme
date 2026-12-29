@@ -1,0 +1,13 @@
+partdown 3
+part "Lest en acier" {
+  material "1018 steel"
+  color "#9aa0a6"
+  bought
+  designation "2 plats acier 150 x 30 x 8 mm, collés l'un sur l'autre"
+  // why: placé en bas à l'avant, il empêche la boîte de partir en arrière quand on pousse l'écran
+  param length = 150 mm in 100..150 mm "Longueur"
+  param thick = 16 mm in 8..16 mm "Épaisseur totale"
+  sketch plan on xy { outline = rect(length, 30 mm) }
+  bar = extrude(plan, thick, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

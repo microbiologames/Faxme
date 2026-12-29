@@ -1,0 +1,12 @@
+partdown 3
+part "Feuille A5" {
+  use g = part("guide.part")
+  use j = part("joue.part")
+  color "#fbfaf6"
+  material "Papier" (density: 800 kg/m3)
+  bought
+  designation "Feuille A5 (une A4 coupée en deux)"
+  sketch plan on xy(j.floor_z) { outline = rect(g.paper_w, g.paper_d, center: [0, g.paper_y + g.paper_d / 2]) }
+  sheet = extrude(plan, 0.2 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

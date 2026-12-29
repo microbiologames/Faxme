@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS messages (
     contact     TEXT NOT NULL,          -- le nom du carnet, jamais celui du message
     source      TEXT NOT NULL,          -- 'email' | 'box' | 'camera'
     created_at  TEXT NOT NULL,
-    state       TEXT NOT NULL,          -- pending | printed | sent | failed
+    state       TEXT NOT NULL,          -- pending | printed | read | sent | failed
     settled_at  TEXT,
     pages       INTEGER NOT NULL DEFAULT 1,
     external_id TEXT                    -- identifiant côté source, pour l'idempotence
@@ -67,6 +67,17 @@ class Message:
         image = Image.open(self.directory / f"page-{number}.png").convert("L")
         return np.asarray(image) < 128
 
+    @property
+    def text(self) -> str:
+        path = self.directory / "letter.txt"
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+
+    def photos(self) -> list[Image.Image]:
+        return [
+            Image.open(path).convert("RGB")
+            for path in sorted(self.directory.glob("photo-*.jpg"))
+        ]
+
 
 class Store:
     def __init__(self, root: str | Path, config: Config):
@@ -92,7 +103,9 @@ class Store:
         direction: str,
         contact: str,
         source: str,
-        pages: list[np.ndarray],
+        pages: list[np.ndarray] = (),
+        text: str = "",
+        photos: list[Image.Image] = (),
         external_id: str | None = None,
         created_at: datetime | None = None,
     ) -> Message | None:
@@ -102,8 +115,8 @@ class Store:
         relevé deux fois — parce que la suppression a échoué, parce que le Pi
         a redémarré au mauvais moment — n'est pas imprimé deux fois.
         """
-        if not pages:
-            raise ValueError("une lettre sans page")
+        if not (pages or text or photos):
+            raise ValueError("une lettre vide")
         if external_id and self._known(source, external_id):
             return None
 
@@ -115,6 +128,10 @@ class Store:
             Image.fromarray(np.where(page, 0, 255).astype(np.uint8)).convert("1").save(
                 directory / f"page-{number}.png"
             )
+        if text:
+            (directory / "letter.txt").write_text(text, encoding="utf-8")
+        for number, photo in enumerate(photos, start=1):
+            photo.save(directory / f"photo-{number}.jpg", quality=88)
         (directory / "meta.json").write_text(
             json.dumps(
                 {
@@ -153,7 +170,7 @@ class Store:
 
     def settle(self, message_id: str, state: str, when: datetime | None = None) -> None:
         """Marque une lettre imprimée, envoyée ou en échec."""
-        if state not in ("printed", "sent", "failed"):
+        if state not in ("printed", "read", "sent", "failed"):
             raise ValueError(f"état inattendu : {state!r}")
         self.db.execute(
             "UPDATE messages SET state = ?, settled_at = ? WHERE id = ?",
@@ -175,6 +192,14 @@ class Store:
         waiting = self.pending("in")
         return waiting[0] if waiting else None
 
+    def readable(self) -> list[Message]:
+        """Les lettres à montrer à l'écran, de la plus ancienne à la plus récente."""
+        rows = self.db.execute(
+            "SELECT * FROM messages WHERE direction = 'in' AND state IN ('pending', 'read')"
+            " ORDER BY created_at, rowid"
+        ).fetchall()
+        return [m for m in map(self._from_row, rows) if m.directory.exists()]
+
     def last_printed(self) -> Message | None:
         """Pour la réimpression après un ticket déchiré (CONCEPT.md §6.2)."""
         row = self.db.execute(
@@ -195,7 +220,7 @@ class Store:
             hours=self.config.quota.reset_hour
         )
         row = self.db.execute(
-            "SELECT COUNT(*) AS n FROM messages WHERE direction = 'out'"
+            "SELECT COUNT(*) AS n FROM messages WHERE direction = 'out' AND state != 'failed'"
             " AND created_at >= ?",
             (start.isoformat(timespec="seconds"),),
         ).fetchone()
@@ -233,19 +258,22 @@ class Store:
 
         Seule exception : la dernière lettre imprimée reste disponible
         ``keep_last_hours`` heures, pour la réimprimer si le ticket s'est
-        déchiré. La ligne de base, elle, demeure : c'est ce qui empêche une
+        déchiré ; et les dernières lettres lues à l'écran restent relisibles
+        (``screen.keep_letters``). La ligne de base, elle, demeure : c'est ce qui empêche une
         relève ultérieure de réimprimer une lettre déjà sortie.
         """
         now = now or datetime.now()
         spared = self.last_printed()
         spared_id = spared.id if spared else None
+        keep = self.config.screen.keep_letters
+        reread = {m.id for m in [m for m in self.readable() if m.state == "read"][-keep:]} if keep else set()
         removed = 0
         rows = self.db.execute(
             "SELECT id, state, settled_at FROM messages WHERE state != 'pending'"
         ).fetchall()
         for row in rows:
             directory = self._directory(row["id"])
-            if not directory.exists():
+            if not directory.exists() or row["id"] in reread:
                 continue
             if row["id"] == spared_id and row["settled_at"]:
                 age = now - datetime.fromisoformat(row["settled_at"])
